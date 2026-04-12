@@ -1,0 +1,298 @@
+import { Component, inject, OnInit } from '@angular/core';
+import { IonicModule } from '@ionic/angular';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { ReservationService } from '../../services/reservation.service';
+import { ReservationResponseDTO, ReservationStatus, UserRoles } from '../../core/models';
+import { AuthService } from '../../services/auth.service';
+import { AlertController } from '@ionic/angular';
+import { catchError, finalize, of } from 'rxjs';
+
+@Component({
+  selector: 'app-reservations',
+  template: `
+    <ion-header>
+      <ion-toolbar color="primary">
+        <ion-buttons slot="start">
+          <ion-back-button defaultHref="/home"></ion-back-button>
+        </ion-buttons>
+        <ion-title>Reservas de Espaços</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="openCreateModal()">
+            <ion-icon slot="icon-only" name="add"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+      <ion-toolbar>
+        <ion-segment [(ngModel)]="statusFilter" (ionChange)="filterByStatus()">
+          <ion-segment-button value="ALL">
+            <ion-label>Todas</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="PENDING">
+            <ion-label>Pendentes</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="APPROVED">
+            <ion-label>Aprovadas</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+        <ion-refresher-content></ion-refresher-content>
+      </ion-refresher>
+
+      <div *ngIf="isLoading" class="loading-container">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+
+      <ion-list *ngIf="!isLoading && filteredReservations.length > 0">
+        <ion-card *ngFor="let reservation of filteredReservations" class="reservation-card">
+          <ion-card-header>
+            <ion-card-subtitle>
+              <ion-icon name="calendar-outline"></ion-icon>
+              {{ formatDate(reservation.date) }}
+            </ion-card-subtitle>
+            <ion-chip [color]="getStatusColor(reservation.status)">
+              {{ getStatusLabel(reservation.status) }}
+            </ion-chip>
+          </ion-card-header>
+          
+          <ion-card-content>
+            <div class="reservation-info">
+              <p><strong>Espaço:</strong> {{ getSpaceTypeLabel(reservation.space.type) }}</p>
+              <p><strong>Solicitante:</strong> {{ reservation.user.name }} ({{ reservation.user.apartment }})</p>
+              <p class="date"><strong>Criado em:</strong> {{ formatDateTime(reservation.createdAt) }}</p>
+            </div>
+            
+            <div *ngIf="isAdmin && reservation.status === 'PENDING'" class="action-buttons">
+              <ion-button expand="block" color="success" (click)="approveReservation(reservation)">
+                <ion-icon slot="start" name="checkmark"></ion-icon>
+                Aprovar
+              </ion-button>
+              <ion-button expand="block" color="danger" fill="outline" (click)="rejectReservation(reservation)">
+                <ion-icon slot="start" name="close"></ion-icon>
+                Rejeitar
+              </ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-list>
+
+      <div *ngIf="!isLoading && filteredReservations.length === 0" class="empty-state">
+        <ion-icon name="calendar-outline" class="empty-icon"></ion-icon>
+        <p>Nenhuma reserva encontrada</p>
+      </div>
+    </ion-content>
+  `,
+  styles: [`
+    .loading-container {
+      display: flex;
+      justify-content: center;
+      padding: 48px;
+    }
+    
+    .reservation-card {
+      margin-bottom: 16px;
+      border-radius: 12px;
+    }
+    
+    ion-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    ion-card-subtitle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .reservation-info p {
+      margin: 4px 0;
+      color: var(--ion-color-medium);
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    
+    .action-buttons ion-button {
+      flex: 1;
+    }
+    
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px;
+      color: var(--ion-color-medium);
+    }
+    
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+  `],
+  standalone: true,
+  imports: [IonicModule, CommonModule, ReactiveFormsModule, FormsModule]
+})
+export class ReservationsPage implements OnInit {
+  private reservationService = inject(ReservationService);
+  private authService = inject(AuthService);
+  private alertController = inject(AlertController);
+
+  reservations: ReservationResponseDTO[] = [];
+  filteredReservations: ReservationResponseDTO[] = [];
+  isLoading = false;
+  statusFilter: 'ALL' | 'PENDING' | 'APPROVED' = 'ALL';
+  isAdmin = false;
+
+  spaceTypes: Record<string, string> = {
+    'SALAO_FESTAS': 'Salão de Festas',
+    'CHURRASQUEIRA': 'Churrasqueira',
+    'ACADEMIA': 'Academia',
+    'CAMPO_FUTEBOL': 'Campo de Futebol'
+  };
+
+  ngOnInit(): void {
+    this.isAdmin = this.authService.isAdmin();
+    this.loadReservations();
+  }
+
+  loadReservations(): void {
+    this.isLoading = true;
+    
+    this.reservationService.getAll().pipe(
+      catchError(() => of([])),
+      finalize(() => this.isLoading = false)
+    ).subscribe(reservations => {
+      this.reservations = reservations;
+      this.filterByStatus();
+    });
+  }
+
+  refresh(event: any): void {
+    this.loadReservations();
+    setTimeout(() => event.target.complete(), 1000);
+  }
+
+  filterByStatus(): void {
+    if (this.statusFilter === 'ALL') {
+      this.filteredReservations = [...this.reservations];
+    } else {
+      this.filteredReservations = this.reservations.filter(r => r.status === this.statusFilter);
+    }
+  }
+
+  getStatusColor(status: ReservationStatus): string {
+    const colors: Record<ReservationStatus, string> = {
+      [ReservationStatus.PENDING]: 'warning',
+      [ReservationStatus.APPROVED]: 'success',
+      [ReservationStatus.REJECTED]: 'danger',
+      [ReservationStatus.CANCELLED]: 'medium'
+    };
+    return colors[status] || 'medium';
+  }
+
+  getStatusLabel(status: ReservationStatus): string {
+    const labels: Record<ReservationStatus, string> = {
+      [ReservationStatus.PENDING]: 'Pendente',
+      [ReservationStatus.APPROVED]: 'Aprovada',
+      [ReservationStatus.REJECTED]: 'Rejeitada',
+      [ReservationStatus.CANCELLED]: 'Cancelada'
+    };
+    return labels[status] || status;
+  }
+
+  getSpaceTypeLabel(type: string): string {
+    return this.spaceTypes[type] || type;
+  }
+
+  formatDate(dateStr: string): string {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('pt-BR');
+  }
+
+  formatDateTime(dateStr: string): string {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    return date.toLocaleString('pt-BR');
+  }
+
+  async openCreateModal(): Promise<void> {
+    const alert = await this.alertController.create({
+      header: 'Nova Reserva',
+      inputs: [
+        {
+          name: 'spaceId',
+          type: 'number',
+          placeholder: 'ID do Espaço (1-Salão, 2-Churrasqueira...)'
+        },
+        {
+          name: 'date',
+          type: 'date',
+          placeholder: 'Data (YYYY-MM-DD)'
+        }
+      ],
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Reservar',
+          handler: (data) => {
+            if (data.spaceId && data.date) {
+              this.createReservation(parseInt(data.spaceId), data.date);
+              return true;
+            }
+            return false;
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
+  private createReservation(spaceId: number, date: string): void {
+    this.reservationService.create({ spaceId, date }).pipe(
+      catchError(() => of(null))
+    ).subscribe(() => {
+      this.loadReservations();
+    });
+  }
+
+  approveReservation(reservation: ReservationResponseDTO): void {
+    this.reservationService.approve(reservation.id).pipe(
+      catchError(() => of(null))
+    ).subscribe(() => {
+      this.loadReservations();
+    });
+  }
+
+  async rejectReservation(reservation: ReservationResponseDTO): Promise<void> {
+    const alert = await this.alertController.create({
+      header: 'Rejeitar Reserva',
+      message: `Deseja realmente rejeitar a reserva de ${reservation.user.name}?`,
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Rejeitar',
+          role: 'destructive',
+          handler: () => {
+            this.reservationService.reject(reservation.id).pipe(
+              catchError(() => of(null))
+            ).subscribe(() => {
+              this.loadReservations();
+            });
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+}

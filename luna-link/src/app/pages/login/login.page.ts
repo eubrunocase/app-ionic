@@ -1,102 +1,159 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { IonicModule } from '@ionic/angular';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-// IMPORTANTE: Importar cada componente individualmente
-import { 
-  IonContent, 
-  IonHeader, 
-  IonTitle, 
-  IonToolbar, 
-  IonGrid, 
-  IonRow, 
-  IonCol, 
-  IonItem, 
-  IonInput, 
-  IonButton, 
-  IonIcon,
-  IonLabel,
-  ToastController
-} from '@ionic/angular/standalone';
 import { Router } from '@angular/router';
-import { AuthService } from 'src/app/services/auth';
-import { LoginRequest } from 'src/app/interfaces/auth.interface';
-import { addIcons } from 'ionicons';
-import { personOutline, lockClosedOutline, business } from 'ionicons/icons';
+import { AuthService } from '../../services/auth.service';
+import { catchError, finalize, of } from 'rxjs';
 
 @Component({
   selector: 'app-login',
-  templateUrl: './login.page.html',
-  styleUrls: ['./login.page.scss'],
+  template: `
+    <ion-header>
+      <ion-toolbar color="primary">
+        <ion-title>LunaLink</ion-title>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <div class="login-container">
+        <div class="logo-section">
+          <ion-icon name="business-outline" class="logo-icon"></ion-icon>
+          <h1>Bem-vindo</h1>
+          <p>Sistema de Gestão de Condomínios</p>
+        </div>
+        
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+          <ion-card>
+            <ion-card-content>
+              <ion-list lines="none">
+                <ion-item>
+                  <ion-input 
+                    formControlName="email"
+                    label="Email" 
+                    labelPlacement="floating" 
+                    type="email" 
+                    placeholder="seu@email.com"
+                    [errorText]="getErrorMessage('email')">
+                  </ion-input>
+                </ion-item>
+                
+                <ion-item>
+                  <ion-input 
+                    formControlName="password"
+                    label="Senha" 
+                    labelPlacement="floating" 
+                    type="password" 
+                    placeholder="Sua senha"
+                    [errorText]="getErrorMessage('password')">
+                  </ion-input>
+                </ion-item>
+              </ion-list>
+
+              <ion-button 
+                expand="block" 
+                type="submit" 
+                [disabled]="loginForm.invalid || isLoading"
+                class="ion-margin-top">
+                <ion-spinner *ngIf="isLoading" name="crescent"></ion-spinner>
+                <span *ngIf="!isLoading">Entrar</span>
+              </ion-button>
+            </ion-card-content>
+          </ion-card>
+        </form>
+      </div>
+    </ion-content>
+  `,
+  styles: [`
+    .login-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100%;
+      padding: 20px;
+    }
+    
+    .logo-section {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    
+    .logo-icon {
+      font-size: 80px;
+      color: var(--ion-color-primary);
+      margin-bottom: 16px;
+    }
+    
+    h1 {
+      font-size: 28px;
+      font-weight: bold;
+      margin: 0 0 8px 0;
+      color: var(--ion-color-primary);
+    }
+    
+    p {
+      color: var(--ion-color-medium);
+      margin: 0;
+    }
+    
+    ion-card {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    
+    ion-item {
+      --background: var(--ion-color-light);
+      --border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    
+    ion-button {
+      --border-radius: 8px;
+    }
+  `],
   standalone: true,
-  // Adicionamos todos os componentes aqui na lista de imports
-  imports: [
-    CommonModule, 
-    FormsModule, 
-    IonContent, 
-    IonGrid, 
-    IonRow, 
-    IonCol, 
-    IonItem, 
-    IonInput, 
-    IonButton, 
-    IonIcon,
-    IonLabel
-  ]
+  imports: [IonicModule, ReactiveFormsModule, CommonModule]
 })
 export class LoginPage {
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
-  loginData: LoginRequest = {
-    login: '',
-    password: ''
-  };
+  loginForm: FormGroup = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(4)]]
+  });
 
   isLoading = false;
 
-  constructor(
-    private authService: AuthService, 
-    private router: Router,
-    private toastController: ToastController
-  ) { 
-    addIcons({ personOutline, lockClosedOutline, business });
+  getErrorMessage(field: string): string {
+    const control = this.loginForm.get(field);
+    if (control?.hasError('required')) return 'Campo obrigatório';
+    if (control?.hasError('email')) return 'Email inválido';
+    if (control?.hasError('minlength')) return 'Mínimo 4 caracteres';
+    return '';
   }
 
-  async exibirMensagem(texto: string, cor: 'success' | 'danger' | 'warning') {
-    const toast = await this.toastController.create({
-      message: texto,
-      duration: 2000, 
-      color: cor,
-      position: 'bottom' 
-    });
-    await toast.present();
-  }
+  onSubmit(): void {
+    if (this.loginForm.invalid) return;
 
-  fazerLogin() {
-    if (!this.loginData.login || !this.loginData.password) {
-      this.exibirMensagem('Preencha todos os campos!', 'warning');
-      return;
-    }
+    this.isLoading = true;
+    const { email, password } = this.loginForm.value;
 
-    this.isLoading = true; 
-    this.authService.login(this.loginData).subscribe({
-      next: (response) => {
-        console.log('Login realizado:', response);
+    this.authService.login({ email, password }).pipe(
+      catchError(error => {
+        console.error('Login failed:', error);
+        return of(null);
+      }),
+      finalize(() => {
         this.isLoading = false;
-        
-        this.exibirMensagem('Login realizado com sucesso!', 'success');
-        
+      })
+    ).subscribe(user => {
+      if (user) {
         this.router.navigate(['/home']);
-      },
-      error: (erro) => {
-        console.error('Erro no login:', erro);
-        this.isLoading = false;
-
-        let mensagemErro = 'Falha ao conectar ao servidor.';
-        
-        if (erro.status === 401 || erro.status === 403) {
-          mensagemErro = 'Usuário ou senha inválidos.';
-        }
-
-        this.exibirMensagem(mensagemErro, 'danger');
       }
     });
   }
