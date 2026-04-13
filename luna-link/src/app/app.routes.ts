@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, adminGuard } from './core/guards/auth.guard';
+import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -17,38 +17,25 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
-    path: 'deliveries',
-    loadComponent: () => import('./pages/deliveries/deliveries.page').then(m => m.DeliveriesPage),
+    path: 'tabs',
+    loadComponent: () => import('./pages/tabs/tabs.page').then(m => m.TabsPage),
+    canActivate: [authGuard],
+    children: [
+      { path: '', redirectTo: 'home', pathMatch: 'full' },
+      { path: 'home', loadComponent: () => import('./pages/tabs/home-tab/home-tab.page').then(m => m.HomeTabPage) },
+      { path: 'reservations', loadComponent: () => import('./pages/tabs/reservations-tab/reservations-tab.page').then(m => m.ReservationsTabPage) },
+      { path: 'deliveries', loadComponent: () => import('./pages/tabs/deliveries-tab/deliveries-tab.page').then(m => m.DeliveriesTabPage) },
+      { path: 'occurrences', loadComponent: () => import('./pages/tabs/occurrences-tab/occurrences-tab.page').then(m => m.OccurrencesTabPage) },
+    ]
+  },
+  {
+    path: 'reservations/new',
+    loadComponent: () => import('./pages/reservations/reservation-create.page').then(m => m.ReservationCreatePage),
     canActivate: [authGuard]
   },
   {
-    path: 'reservations',
-    loadComponent: () => import('./pages/reservations/reservations.page').then(m => m.ReservationsPage),
-    canActivate: [authGuard]
-  },
-  {
-    path: 'equipment-reservations',
-    loadComponent: () => import('./pages/equipment-reservations/equipment-reservations.page').then(m => m.EquipmentReservationsPage),
-    canActivate: [authGuard]
-  },
-  {
-    path: 'occurrences',
-    loadComponent: () => import('./pages/occurrences/occurrences.page').then(m => m.OccurrencesPage),
-    canActivate: [authGuard]
-  },
-  {
-    path: 'users',
-    loadComponent: () => import('./pages/users/users.page').then(m => m.UsersPage),
-    canActivate: [adminGuard]
-  },
-  {
-    path: 'reports',
-    loadComponent: () => import('./pages/reports/reports.page').then(m => m.ReportsPage),
-    canActivate: [adminGuard]
-  },
-  {
-    path: 'push-notifications',
-    loadComponent: () => import('./pages/push-notifications/push-notifications.page').then(m => m.PushNotificationsPage),
+    path: 'occurrences/new',
+    loadComponent: () => import('./pages/occurrences/occurrence-create.page').then(m => m.OccurrenceCreatePage),
     canActivate: [authGuard]
   },
   {

@@ -1,0 +1,277 @@
+import { Component, inject, OnInit } from '@angular/core';
+import { IonicModule } from '@ionic/angular';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { AuthService } from '../../../services/auth.service';
+import { ReservationService } from '../../../services/reservation.service';
+import { DeliveryService } from '../../../services/delivery.service';
+import { UiService } from '../../../shared/services/ui.service';
+import { UserRoles } from '../../../core/models';
+import { catchError, of } from 'rxjs';
+
+@Component({
+  selector: 'app-home-tab',
+  template: `
+    <ion-header>
+      <ion-toolbar color="primary">
+        <ion-title>LunaLink</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="logout()">
+            <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <div class="welcome-section">
+        <h2>Olá, {{ userName }}</h2>
+        <p>Bem-vindo ao seu condomínio</p>
+      </div>
+
+      <div class="quick-access">
+        <h3 class="section-title">Acesso Rápido</h3>
+        <div class="quick-grid">
+          <ion-card class="quick-card" (click)="openNewReservation()">
+            <ion-card-content>
+              <ion-icon name="add-circle-outline" style="color: var(--ion-color-primary);"></ion-icon>
+              <span>Nova Reserva</span>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card class="quick-card" (click)="openNewOccurrence()">
+            <ion-card-content>
+              <ion-icon name="warning-outline" style="color: var(--ion-color-danger);"></ion-icon>
+              <span>Reportar Ocorrência</span>
+            </ion-card-content>
+          </ion-card>
+        </div>
+      </div>
+
+      <div class="status-cards">
+        <h3 class="section-title">Resumo</h3>
+        
+        <ion-card class="status-card" (click)="goToDeliveries()">
+          <ion-card-content>
+            <div class="status-icon">
+              <ion-icon name="cube-outline"></ion-icon>
+            </div>
+            <div class="status-info">
+              <span class="status-value">{{ pendingDeliveries }}</span>
+              <span class="status-label">Encomendas Pendentes</span>
+            </div>
+            <ion-icon name="chevron-forward-outline" class="chevron"></ion-icon>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card class="status-card" (click)="goToReservations()">
+          <ion-card-content>
+            <div class="status-icon" style="background: var(--ion-color-tertiary);">
+              <ion-icon name="calendar-outline" style="color: #000;"></ion-icon>
+            </div>
+            <div class="status-info">
+              <span class="status-value">{{ activeReservations }}</span>
+              <span class="status-label">Reservas Ativas</span>
+            </div>
+            <ion-icon name="chevron-forward-outline" class="chevron"></ion-icon>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <div class="info-section">
+        <h3 class="section-title">Avisos</h3>
+        <ion-card>
+          <ion-card-content>
+            <ion-icon name="information-circle-outline" style="color: var(--ion-color-tertiary);"></ion-icon>
+            <p>Mantenha suas informações atualizadas na的管理页面.</p>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </ion-content>
+  `,
+  styles: [`
+    .welcome-section {
+      text-align: center;
+      padding: 24px;
+      background: linear-gradient(135deg, var(--ion-color-primary) 0%, var(--ion-color-primary-shade) 100%);
+      border-radius: 20px;
+      color: white;
+      margin-bottom: 24px;
+    }
+    
+    .welcome-section h2 {
+      margin: 0 0 4px 0;
+      font-size: 24px;
+      font-weight: 700;
+      color: white;
+    }
+    
+    .welcome-section p {
+      margin: 0;
+      opacity: 0.9;
+      font-size: 14px;
+    }
+    
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ion-color-medium);
+      margin: 0 0 12px 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .quick-access {
+      margin-bottom: 24px;
+    }
+    
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    
+    .quick-card {
+      margin: 0;
+      text-align: center;
+    }
+    
+    .quick-card ion-card-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px;
+    }
+    
+    .quick-card ion-icon {
+      font-size: 36px;
+      margin-bottom: 8px;
+    }
+    
+    .quick-card span {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ion-color-dark);
+    }
+    
+    .status-cards {
+      margin-bottom: 24px;
+    }
+    
+    .status-card {
+      margin-bottom: 12px;
+    }
+    
+    .status-card ion-card-content {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+    }
+    
+    .status-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--ion-color-success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 16px;
+    }
+    
+    .status-icon ion-icon {
+      font-size: 24px;
+      color: white;
+    }
+    
+    .status-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .status-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ion-color-dark);
+    }
+    
+    .status-label {
+      font-size: 13px;
+      color: var(--ion-color-medium);
+    }
+    
+    .chevron {
+      color: var(--ion-color-medium);
+      font-size: 20px;
+    }
+    
+    .info-section ion-card-content {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    
+    .info-section p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ion-color-medium);
+      line-height: 1.4;
+    }
+  `],
+  standalone: true,
+  imports: [IonicModule, CommonModule]
+})
+export class HomeTabPage implements OnInit {
+  private authService = inject(AuthService);
+  private reservationService = inject(ReservationService);
+  private deliveryService = inject(DeliveryService);
+  private router = inject(Router);
+  private uiService = inject(UiService);
+
+  userName = 'Usuário';
+  pendingDeliveries = 0;
+  activeReservations = 0;
+
+  ngOnInit(): void {
+    const user = this.authService.getCurrentUser();
+    if (user) {
+      this.userName = user.name;
+    }
+    this.loadStats();
+  }
+
+  private loadStats(): void {
+    this.deliveryService.findAll().pipe(
+      catchError(() => of([]))
+    ).subscribe(deliveries => {
+      this.pendingDeliveries = deliveries.filter(d => d.status === 'PENDING').length;
+    });
+
+    this.reservationService.getAll().pipe(
+      catchError(() => of([]))
+    ).subscribe(reservations => {
+      this.activeReservations = reservations.filter(r => r.status === 'APPROVED').length;
+    });
+  }
+
+  openNewReservation(): void {
+    this.router.navigate(['/reservations/new']);
+  }
+
+  openNewOccurrence(): void {
+    this.router.navigate(['/occurrences/new']);
+  }
+
+  goToDeliveries(): void {
+    this.router.navigate(['/tabs/deliveries']);
+  }
+
+  goToReservations(): void {
+    this.router.navigate(['/tabs/reservations']);
+  }
+
+  logout(): void {
+    this.authService.logout();
+  }
+}

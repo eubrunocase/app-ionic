@@ -11,7 +11,7 @@ import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
 
 const authInterceptorFn: HttpInterceptorFn = (req, next) => {
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem('auth_token');
 
   if (token) {
     const cloned = req.clone({
