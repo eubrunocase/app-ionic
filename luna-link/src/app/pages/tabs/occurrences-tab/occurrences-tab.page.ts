@@ -58,7 +58,7 @@ interface Occurrence {
           <div class="occurrence-content">
             <p class="description">{{ occurrence.description }}</p>
             <p class="date">
-              <ion-icon name="time-outline"></ion-icon>
+              <ion-icon name="time-outline" class="icon-inline"></ion-icon>
               {{ formatDate(occurrence.incidentDate) }}
             </p>
           </div>
@@ -84,21 +84,22 @@ interface Occurrence {
       align-items: flex-start;
       gap: 12px;
       padding: 16px;
-      background: var(--ion-color-tertiary);
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 16px;
       margin-bottom: 20px;
     }
     
     .info-banner ion-icon {
       font-size: 24px;
-      color: #000;
+      color: #fff8f0;
       flex-shrink: 0;
     }
     
     .info-banner p {
       margin: 0;
       font-size: 13px;
-      color: #000;
+      color: #fff8f0;
       line-height: 1.4;
     }
     
@@ -136,17 +137,17 @@ interface Occurrence {
       margin: 0 0 4px 0;
       font-size: 16px;
       font-weight: 600;
-      color: var(--ion-color-dark);
+      color: #fff8f0;
     }
     
     .report-content p {
       margin: 0;
       font-size: 13px;
-      color: var(--ion-color-medium);
+      color: rgba(255, 248, 240, 0.82);
     }
     
     .chevron {
-      color: var(--ion-color-medium);
+      color: rgba(255, 248, 240, 0.82);
       font-size: 20px;
     }
     
@@ -155,7 +156,8 @@ interface Occurrence {
     }
     
     .skeleton-card {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 16px;
       padding: 16px;
       margin-bottom: 12px;
@@ -164,7 +166,7 @@ interface Occurrence {
     .section-title {
       font-size: 13px;
       font-weight: 600;
-      color: var(--ion-color-medium);
+      color: rgba(255, 248, 240, 0.82);
       margin: 0 0 12px 4px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -178,17 +180,18 @@ interface Occurrence {
       display: flex;
       align-items: flex-start;
       padding: 16px;
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 12px;
       margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26);
     }
     
     .occurrence-icon {
       width: 40px;
       height: 40px;
       border-radius: 10px;
-      background: var(--ion-color-light);
+      background: rgba(255, 255, 255, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -208,21 +211,23 @@ interface Occurrence {
     .occurrence-content .description {
       margin: 0 0 8px 0;
       font-size: 14px;
-      color: var(--ion-color-dark);
+      color: #fff8f0;
       line-height: 1.4;
     }
     
     .occurrence-content .date {
       margin: 0;
       font-size: 12px;
-      color: var(--ion-color-medium);
+      color: rgba(255, 248, 240, 0.82);
       display: flex;
       align-items: center;
       gap: 4px;
     }
     
-    .occurrence-content .date ion-icon {
+    .icon-inline {
       font-size: 14px;
+      color: rgba(255, 248, 240, 0.82);
+      flex-shrink: 0;
     }
   `],
   standalone: true,

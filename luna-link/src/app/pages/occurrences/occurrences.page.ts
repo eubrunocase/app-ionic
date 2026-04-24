@@ -22,7 +22,7 @@ import { catchError, finalize, of } from 'rxjs';
       <ion-card class="form-card">
         <ion-card-header>
           <ion-card-title>
-            <ion-icon name="alert-circle-outline"></ion-icon>
+            <ion-icon name="alert-circle-outline" class="title-icon"></ion-icon>
             Nova Ocorrência
           </ion-card-title>
           <ion-card-subtitle>
@@ -95,9 +95,15 @@ import { catchError, finalize, of } from 'rxjs';
       font-size: 18px;
     }
     
+    .title-icon {
+      color: var(--ion-color-danger);
+      font-size: 24px;
+    }
+    
     ion-item {
-      --background: var(--ion-color-light);
+      --background: rgba(255, 255, 255, 0.16);
       --border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
       margin-bottom: 12px;
     }
     
@@ -115,19 +121,20 @@ import { catchError, finalize, of } from 'rxjs';
     .info-section {
       margin-top: 24px;
       padding: 16px;
-      background: var(--ion-color-light);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 12px;
     }
     
     .info-section h3 {
       font-size: 16px;
       margin-bottom: 12px;
-      color: var(--ion-color-primary);
+      color: #fff8f0;
     }
     
     .info-section ul {
       padding-left: 20px;
-      color: var(--ion-color-medium);
+      color: rgba(255, 248, 240, 0.82);
     }
     
     .info-section li {

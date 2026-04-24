@@ -54,7 +54,7 @@ import { catchError, finalize, of } from 'rxjs';
             <div class="reservation-info">
               <h3>{{ getSpaceTypeLabel(reservation.space.type) }}</h3>
               <p class="time">
-                <ion-icon name="time-outline"></ion-icon>
+                <ion-icon name="time-outline" class="icon-inline"></ion-icon>
                 Solicitado em {{ formatDate(reservation.createdAt) }}
               </p>
             </div>
@@ -85,7 +85,8 @@ import { catchError, finalize, of } from 'rxjs';
     }
     
     .skeleton-card {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 16px;
       padding: 16px;
       margin-bottom: 12px;
@@ -137,20 +138,22 @@ import { catchError, finalize, of } from 'rxjs';
       margin: 0 0 4px 0;
       font-size: 16px;
       font-weight: 600;
-      color: var(--ion-color-dark);
+      color: #fff8f0;
     }
     
     .reservation-info .time {
       margin: 0;
       font-size: 12px;
-      color: var(--ion-color-medium);
+      color: rgba(255, 248, 240, 0.82);
       display: flex;
       align-items: center;
       gap: 4px;
     }
     
-    .reservation-info .time ion-icon {
+    .icon-inline {
       font-size: 14px;
+      color: rgba(255, 248, 240, 0.82);
+      flex-shrink: 0;
     }
     
     ion-chip {

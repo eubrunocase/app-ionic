@@ -87,8 +87,9 @@ import { catchError, finalize, of } from 'rxjs';
     }
     
     ion-item {
-      --background: var(--ion-color-light);
+      --background: rgba(255, 255, 255, 0.16);
       --border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
       margin-bottom: 8px;
     }
     
@@ -103,8 +104,8 @@ import { catchError, finalize, of } from 'rxjs';
     }
     
     .summary-card {
-      background: var(--ion-color-primary);
-      color: white;
+      background: rgba(255, 122, 0, 0.78);
+      color: #1d1109;
       border-radius: 12px;
     }
     
@@ -125,7 +126,7 @@ import { catchError, finalize, of } from 'rxjs';
     }
     
     .report-item p {
-      color: var(--ion-color-medium);
+      color: rgba(255, 248, 240, 0.82);
       font-size: 13px;
     }
     
@@ -140,7 +141,7 @@ import { catchError, finalize, of } from 'rxjs';
       align-items: center;
       justify-content: center;
       padding: 48px;
-      color: var(--ion-color-medium);
+      color: rgba(255, 248, 240, 0.82);
     }
     
     .empty-icon {

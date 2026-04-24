@@ -31,16 +31,13 @@ import { catchError, of } from 'rxjs';
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
         <div class="form-section">
           <h3>Quando ocorreu?</h3>
-          
-          <ion-item>
-            <ion-icon slot="start" name="calendar-outline"></ion-icon>
-            <ion-label position="floating">Data e Hora</ion-label>
-            <ion-input 
-              formControlName="incidentDate"
-              type="datetime-local"
-              [max]="maxDateTime">
-            </ion-input>
-          </ion-item>
+
+          <button type="button" class="date-button" (click)="openDatePicker()">
+            <ion-icon name="calendar-outline" class="calendar-icon"></ion-icon>
+            <span *ngIf="selectedIncidentDate" class="date-label">{{ formatDate(selectedIncidentDate) }}</span>
+            <span *ngIf="!selectedIncidentDate" class="date-placeholder">Selecione a data</span>
+            <ion-icon name="chevron-down" class="chevron-icon"></ion-icon>
+          </button>
           <p class="field-hint">Não é permitido registrar ocorrências futuras</p>
         </div>
 
@@ -73,6 +70,20 @@ import { catchError, of } from 'rxjs';
         </div>
       </form>
     </ion-content>
+
+    <ion-modal [isOpen]="showDatePicker" (didDismiss)="showDatePicker = false">
+      <ng-template>
+        <ion-content>
+          <ion-datetime
+            presentation="date"
+            [max]="maxDate"
+            [value]="selectedIncidentDate"
+            (ionChange)="onDateChange($event)">
+            <div slot="title" class="datetime-title">Selecione a Data</div>
+          </ion-datetime>
+        </ion-content>
+      </ng-template>
+    </ion-modal>
   `,
   styles: [`
     .warning-banner {
@@ -117,26 +128,67 @@ import { catchError, of } from 'rxjs';
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
-    
-    ion-item {
-      --background: var(--ion-color-light);
-      --border-radius: 12px;
-      margin-bottom: 8px;
+
+    .date-button {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(10px);
+    }
+
+    .calendar-icon {
+      color: var(--ion-color-primary);
+      font-size: 22px;
+    }
+
+    .date-label {
+      flex: 1;
+      color: #fffaf5;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: start;
+    }
+
+    .date-placeholder {
+      flex: 1;
+      color: rgba(255, 248, 240, 0.82);
+      font-size: 15px;
+      text-align: start;
+    }
+
+    .chevron-icon {
+      color: rgba(255, 248, 240, 0.86);
+      font-size: 18px;
+    }
+
+    .datetime-title {
+      text-align: center;
+      font-weight: 600;
+      color: #fff8f0;
     }
     
     ion-textarea {
-      --background: var(--ion-color-light);
+      --background: rgba(255, 255, 255, 0.16);
+      --color: #fffaf5;
+      --placeholder-color: rgba(255, 250, 245, 0.78);
       --border-radius: 12px;
       --padding-start: 16px;
       --padding-end: 16px;
       --padding-top: 16px;
       font-size: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 12px;
     }
     
     .field-hint {
       font-size: 12px;
-      color: var(--ion-color-medium);
+      color: rgba(255, 248, 240, 0.78);
       margin: 4px 0 0 16px;
     }
     
@@ -170,11 +222,31 @@ export class OccurrenceCreatePage {
   });
 
   isSubmitting = false;
+  selectedIncidentDate = '';
+  showDatePicker = false;
 
-  get maxDateTime(): string {
-    const now = new Date();
-    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-    return now.toISOString().slice(0, 16);
+  get maxDate(): string {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  openDatePicker(): void {
+    this.showDatePicker = true;
+  }
+
+  onDateChange(event: any): void {
+    const value = event.detail.value;
+    if (value) {
+      const date = new Date(value);
+      this.selectedIncidentDate = date.toISOString().split('T')[0];
+      this.form.patchValue({ incidentDate: this.selectedIncidentDate });
+      this.form.get('incidentDate')?.markAsTouched();
+      this.showDatePicker = false;
+    }
+  }
+
+  formatDate(dateStr: string): string {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('pt-BR');
   }
 
   onSubmit(): void {
@@ -185,7 +257,7 @@ export class OccurrenceCreatePage {
 
     this.occurrenceService.create({
       description,
-      incidentDate: new Date(incidentDate).toISOString()
+      incidentDate: String(incidentDate)
     }).pipe(
       catchError(error => {
         const message = error.error?.validationErrors?.description || 

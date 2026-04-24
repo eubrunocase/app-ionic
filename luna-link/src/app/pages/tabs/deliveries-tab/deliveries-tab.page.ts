@@ -52,16 +52,16 @@ import { catchError, finalize, of } from 'rxjs';
             
             <div class="delivery-info">
               <h3>{{ delivery.discrimination || 'Encomenda' }}</h3>
-              <p *ngIf="delivery.protocolNumber">
-                <ion-icon name="barcode-outline"></ion-icon>
+              <p *ngIf="delivery.protocolNumber" class="with-icon">
+                <ion-icon name="barcode-outline" class="icon-inline"></ion-icon>
                 {{ delivery.protocolNumber }}
               </p>
               <p class="date">
-                <ion-icon name="time-outline"></ion-icon>
+                <ion-icon name="time-outline" class="icon-inline"></ion-icon>
                 {{ formatDate(delivery.createdAt) }}
               </p>
               <p *ngIf="delivery.pickedUpBy" class="picked-up">
-                <ion-icon name="checkmark-circle-outline"></ion-icon>
+                <ion-icon name="checkmark-circle-outline" class="icon-inline"></ion-icon>
                 Retirado por {{ delivery.pickedUpBy }}
               </p>
             </div>
@@ -86,7 +86,8 @@ import { catchError, finalize, of } from 'rxjs';
     }
     
     .skeleton-card {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 16px;
       padding: 16px;
       margin-bottom: 12px;
@@ -136,20 +137,30 @@ import { catchError, finalize, of } from 'rxjs';
       margin: 0 0 4px 0;
       font-size: 16px;
       font-weight: 600;
-      color: var(--ion-color-dark);
+      color: #fff8f0;
     }
     
     .delivery-info p {
       margin: 0 0 2px 0;
       font-size: 13px;
-      color: var(--ion-color-medium);
+      color: rgba(255, 248, 240, 0.82);
       display: flex;
       align-items: center;
       gap: 4px;
     }
     
-    .delivery-info p ion-icon {
+    .delivery-info p.with-icon {
+      color: #fff8f0;
+    }
+    
+    .icon-inline {
       font-size: 14px;
+      color: rgba(255, 248, 240, 0.82);
+      flex-shrink: 0;
+    }
+    
+    .delivery-info p.with-icon .icon-inline {
+      color: var(--ion-color-primary);
     }
     
     .delivery-info .picked-up {

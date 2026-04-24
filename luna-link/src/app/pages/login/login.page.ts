@@ -14,6 +14,7 @@ import { catchError, finalize, of } from 'rxjs';
       <div class="login-container">
         <div class="logo-section">
           <div class="logo-icon">
+            <span class="moon-emoji" aria-hidden="true">🌑</span>
             <ion-icon name="business-outline"></ion-icon>
           </div>
           <h1>LunaLink</h1>
@@ -82,7 +83,10 @@ import { catchError, finalize, of } from 'rxjs';
   `,
   styles: [`
     .login-content {
-    --background: linear-gradient(180deg, var(--ion-color-primary) 0%, #8B2500 100%);
+      --background:
+        radial-gradient(circle at 20% 15%, rgba(255, 145, 0, 0.35) 0%, transparent 42%),
+        radial-gradient(circle at 80% 90%, rgba(255, 92, 0, 0.2) 0%, transparent 46%),
+        linear-gradient(165deg, #ff7a00 0%, #2a0f02 42%, #050505 100%);
     }
 
     .login-container {
@@ -100,42 +104,55 @@ import { catchError, finalize, of } from 'rxjs';
     }
 
     .logo-icon {
-      width: 100px;
-      height: 100px;
-      background: rgba(255, 255, 255, 0.15);
+      width: 108px;
+      height: 108px;
+      background: rgba(255, 255, 255, 0.14);
       border-radius: 24px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 6px;
       margin: 0 auto 20px;
-      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(12px);
+    }
+
+    .moon-emoji {
+      font-size: 24px;
+      line-height: 1;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
     }
 
     .logo-icon ion-icon {
-      font-size: 56px;
+      font-size: 44px;
       color: white;
     }
 
     .logo-section h1 {
       font-size: 32px;
       font-weight: 700;
-      color: white;
+      color: #fff8f0;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
       margin: 0 0 8px 0;
     }
 
     .logo-section p {
       font-size: 14px;
-      color: rgba(255, 255, 255, 0.8);
+      color: rgba(255, 246, 235, 0.92);
       margin: 0;
     }
 
     .form-card {
       width: 100%;
       max-width: 400px;
-      background: white;
+      background: rgba(255, 255, 255, 0.12);
       border-radius: 24px;
       padding: 32px 24px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.34);
+      backdrop-filter: blur(14px);
     }
 
     .form-title {
@@ -146,22 +163,25 @@ import { catchError, finalize, of } from 'rxjs';
     .form-title h2 {
       font-size: 20px;
       font-weight: 600;
-      color: var(--ion-color-dark);
+      color: #fff9f2;
       margin: 0 0 4px 0;
     }
 
     .form-title p {
       font-size: 13px;
-      color: var(--ion-color-medium);
+      color: rgba(255, 248, 240, 0.9);
       margin: 0;
     }
 
     ion-item {
-      --background: var(--ion-color-light);
+      --background: rgba(255, 255, 255, 0.16);
       --border-radius: 12px;
       --padding-start: 12px;
       --padding-end: 12px;
       --inner-padding-end: 8px;
+      --highlight-height: 0;
+      color: #fffaf5;
+      border: 1px solid rgba(255, 255, 255, 0.24);
       margin-bottom: 8px;
     }
 
@@ -169,29 +189,39 @@ import { catchError, finalize, of } from 'rxjs';
       margin-top: 8px;
     }
 
+    ion-input {
+      --color: #fffaf5;
+      --placeholder-color: rgba(255, 250, 245, 0.78);
+      --label-color: rgba(255, 250, 245, 0.9);
+    }
+
     ion-icon {
-      color: var(--ion-color-medium);
+      color: #fff7ee;
       margin-right: 8px;
     }
 
     .password-toggle {
       cursor: pointer;
-      color: var(--ion-color-medium);
+      color: #fff8f1;
       font-size: 20px;
       padding: 8px;
     }
 
     .error-text {
-      color: var(--ion-color-danger);
+      color: #ffd6d6;
       font-size: 12px;
+      font-weight: 600;
       margin: 0 0 8px 16px;
     }
 
     .login-button {
       margin-top: 24px;
+      --background: #ff7a00;
+      --background-hover: #ff8d21;
+      --color: #1f1209;
       --border-radius: 12px;
       height: 52px;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 16px;
     }
 
@@ -202,7 +232,7 @@ import { catchError, finalize, of } from 'rxjs';
 
     .footer p {
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.7);
+      color: rgba(255, 245, 235, 0.86);
       margin: 0;
     }
   `],

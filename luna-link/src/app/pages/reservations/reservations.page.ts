@@ -51,7 +51,7 @@ import { catchError, finalize, of } from 'rxjs';
         <ion-card *ngFor="let reservation of filteredReservations" class="reservation-card">
           <ion-card-header>
             <ion-card-subtitle>
-              <ion-icon name="calendar-outline"></ion-icon>
+              <ion-icon name="calendar-outline" class="card-icon"></ion-icon>
               {{ formatDate(reservation.date) }}
             </ion-card-subtitle>
             <ion-chip [color]="getStatusColor(reservation.status)">
@@ -108,6 +108,11 @@ import { catchError, finalize, of } from 'rxjs';
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+    
+    .card-icon {
+      color: var(--ion-color-primary);
+      font-size: 16px;
     }
     
     .reservation-info p {
@@ -231,7 +236,7 @@ export class ReservationsPage implements OnInit {
       header: 'Nova Reserva',
       inputs: [
         {
-          name: 'spaceId',
+          name: 'space',
           type: 'number',
           placeholder: 'ID do Espaço (1-Salão, 2-Churrasqueira...)'
         },
@@ -246,8 +251,8 @@ export class ReservationsPage implements OnInit {
         {
           text: 'Reservar',
           handler: (data) => {
-            if (data.spaceId && data.date) {
-              this.createReservation(parseInt(data.spaceId), data.date);
+            if (data.space && data.date) {
+              this.createReservation(parseInt(data.space), data.date);
               return true;
             }
             return false;
@@ -258,8 +263,8 @@ export class ReservationsPage implements OnInit {
     await alert.present();
   }
 
-  private createReservation(spaceId: number, date: string): void {
-    this.reservationService.create({ spaceId, date }).pipe(
+  private createReservation(space: number, date: string): void {
+    this.reservationService.create({ space, date }).pipe(
       catchError(() => of(null))
     ).subscribe(() => {
       this.loadReservations();

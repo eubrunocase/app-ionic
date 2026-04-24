@@ -3,7 +3,7 @@ import { ReservationStatus } from './enums';
 
 export interface ReservationCreateDTO {
   date: string;
-  spaceId: number;
+  space: number;
 }
 
 export interface SpaceInfo {

@@ -26,7 +26,7 @@ import { catchError, of } from 'rxjs';
     <ion-content class="ion-padding">
       <div class="welcome-section">
         <h2>Olá, {{ userName }}</h2>
-        <p>Bem-vindo ao seu condomínio</p>
+        <p>Bem-vindo ao Luna Link</p>
       </div>
 
       <div class="quick-access">
@@ -53,7 +53,7 @@ import { catchError, of } from 'rxjs';
         
         <ion-card class="status-card" (click)="goToDeliveries()">
           <ion-card-content>
-            <div class="status-icon">
+            <div class="status-icon delivery-icon">
               <ion-icon name="cube-outline"></ion-icon>
             </div>
             <div class="status-info">
@@ -66,8 +66,8 @@ import { catchError, of } from 'rxjs';
 
         <ion-card class="status-card" (click)="goToReservations()">
           <ion-card-content>
-            <div class="status-icon" style="background: var(--ion-color-tertiary);">
-              <ion-icon name="calendar-outline" style="color: #000;"></ion-icon>
+            <div class="status-icon reservation-icon">
+              <ion-icon name="calendar-outline"></ion-icon>
             </div>
             <div class="status-info">
               <span class="status-value">{{ activeReservations }}</span>
@@ -82,8 +82,8 @@ import { catchError, of } from 'rxjs';
         <h3 class="section-title">Avisos</h3>
         <ion-card>
           <ion-card-content>
-            <ion-icon name="information-circle-outline" style="color: var(--ion-color-tertiary);"></ion-icon>
-            <p>Mantenha suas informações atualizadas na的管理页面.</p>
+            <ion-icon name="information-circle-outline" class="info-icon"></ion-icon>
+            <p>Mantenha suas informações atualizadas na página de gerenciamento.</p>
           </ion-card-content>
         </ion-card>
       </div>
@@ -172,16 +172,29 @@ import { catchError, of } from 'rxjs';
       width: 48px;
       height: 48px;
       border-radius: 12px;
-      background: var(--ion-color-success);
       display: flex;
       align-items: center;
       justify-content: center;
       margin-right: 16px;
     }
     
+    .status-icon.delivery-icon {
+      background: var(--ion-color-success);
+    }
+    
+    .status-icon.reservation-icon {
+      background: var(--ion-color-secondary);
+    }
+    
     .status-icon ion-icon {
       font-size: 24px;
       color: white;
+    }
+    
+    .info-icon {
+      color: var(--ion-color-primary);
+      font-size: 20px;
+      flex-shrink: 0;
     }
     
     .status-info {
@@ -210,6 +223,7 @@ import { catchError, of } from 'rxjs';
       display: flex;
       align-items: flex-start;
       gap: 12px;
+      padding: 16px;
     }
     
     .info-section p {

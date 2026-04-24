@@ -21,14 +21,14 @@ import { catchError, finalize, of } from 'rxjs';
       <ion-card class="info-card">
         <ion-card-header>
           <ion-card-title>
-            <ion-icon name="notifications-outline"></ion-icon>
+            <ion-icon name="notifications-outline" class="title-icon"></ion-icon>
             Push Notifications
           </ion-card-title>
         </ion-card-header>
         <ion-card-content>
           <p>Receba notificações em tempo real sobre ocorrências e eventos do condomínio.</p>
           <p class="info-text">
-            <ion-icon name="information-circle-outline"></ion-icon>
+            <ion-icon name="information-circle-outline" class="info-inline-icon"></ion-icon>
             Utilizamos Web Push nativo com VAPID - sem Firebase.
           </p>
         </ion-card-content>
@@ -75,6 +75,11 @@ import { catchError, finalize, of } from 'rxjs';
       font-size: 18px;
     }
     
+    .title-icon {
+      color: var(--ion-color-secondary);
+      font-size: 24px;
+    }
+    
     .info-text {
       display: flex;
       align-items: center;
@@ -82,6 +87,12 @@ import { catchError, finalize, of } from 'rxjs';
       font-size: 12px;
       color: var(--ion-color-medium);
       margin-top: 12px;
+    }
+    
+    .info-inline-icon {
+      color: var(--ion-color-primary);
+      font-size: 16px;
+      flex-shrink: 0;
     }
     
     .status-card {

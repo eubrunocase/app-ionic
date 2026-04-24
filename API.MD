@@ -107,6 +107,12 @@ export interface ReservationCreateDTO {
   spaceId: number;
 }
 
+# Ids dos espaços
+  1 - Salão de Festas
+  2 - Churrasqueira
+  3 - Academia
+  4 - Campo de Futebol
+
 export interface ReservationResponseDTO {
   id: string; // UUID
   date: string; // YYYY-MM-DD

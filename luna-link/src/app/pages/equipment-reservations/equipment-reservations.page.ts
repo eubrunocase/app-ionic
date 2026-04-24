@@ -37,7 +37,7 @@ import { catchError, finalize, of } from 'rxjs';
         <ion-card *ngFor="let reservation of reservations" class="equipment-card">
           <ion-card-header>
             <ion-card-title>
-              <ion-icon name="tv-outline"></ion-icon>
+              <ion-icon name="tv-outline" class="card-icon"></ion-icon>
               {{ reservation.equipmentName }}
             </ion-card-title>
             <ion-chip [color]="getStatusColor(reservation.status)">
@@ -106,6 +106,11 @@ import { catchError, finalize, of } from 'rxjs';
       align-items: center;
       gap: 8px;
       font-size: 16px;
+    }
+    
+    .card-icon {
+      color: var(--ion-color-primary);
+      font-size: 20px;
     }
     
     .equipment-info p {

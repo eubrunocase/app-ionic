@@ -1,11 +1,20 @@
 import { Component, inject } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ReservationService } from '../../services/reservation.service';
 import { UiService } from '../../shared/services/ui.service';
 import { catchError, of } from 'rxjs';
+
+interface SpaceOption {
+  id: 1 | 2;
+  name: string;
+  description: string;
+  icon: string;
+  color: string;
+  iconColor: string;
+}
 
 @Component({
   selector: 'app-reservation-create',
@@ -20,71 +29,36 @@ import { catchError, of } from 'rxjs';
     </ion-header>
 
     <ion-content class="ion-padding">
-      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <form (ngSubmit)="onSubmit()">
         <div class="form-section">
           <h3>Selecione o Espaço</h3>
           
-          <ion-list lines="none">
-            <ion-radio-group formControlName="spaceId">
-              <ion-item class="space-option" [class.selected]="form.get('spaceId')?.value === 1">
-                <div class="space-icon" style="background: #e3f2fd;">
-                  <ion-icon name="people-outline" style="color: #1976d2;"></ion-icon>
+          <div class="space-buttons">
+            @for (space of spaces; track space.id) {
+              <button 
+                type="button"
+                class="space-button"
+                [class.selected]="selectedSpaceId === space.id"
+                (click)="selectSpace(space.id)">
+                <div class="space-icon" [style.background]="space.color">
+                  <ion-icon [name]="space.icon" [style.color]="space.iconColor"></ion-icon>
                 </div>
-                <ion-label>
-                  <h2>Salão de Festas</h2>
-                  <p>Para eventos e reuniões</p>
-                </ion-label>
-                <ion-radio slot="end" value="1"></ion-radio>
-              </ion-item>
-
-              <ion-item class="space-option" [class.selected]="form.get('spaceId')?.value === 2">
-                <div class="space-icon" style="background: #fff3e0;">
-                  <ion-icon name="flame-outline" style="color: #f57c00;"></ion-icon>
-                </div>
-                <ion-label>
-                  <h2>Churrasqueira</h2>
-                  <p>Para confraternizações</p>
-                </ion-label>
-                <ion-radio slot="end" value="2"></ion-radio>
-              </ion-item>
-
-              <ion-item class="space-option" [class.selected]="form.get('spaceId')?.value === 3">
-                <div class="space-icon" style="background: #e8f5e9;">
-                  <ion-icon name="fitness-outline" style="color: #388e3c;"></ion-icon>
-                </div>
-                <ion-label>
-                  <h2>Academia</h2>
-                  <p>Equipamentos de ginástica</p>
-                </ion-label>
-                <ion-radio slot="end" value="3"></ion-radio>
-              </ion-item>
-
-              <ion-item class="space-option" [class.selected]="form.get('spaceId')?.value === 4">
-                <div class="space-icon" style="background: #f3e5f5;">
-                  <ion-icon name="football-outline" style="color: #7b1fa2;"></ion-icon>
-                </div>
-                <ion-label>
-                  <h2>Campo de Futebol</h2>
-                  <p>Quadra poliesportiva</p>
-                </ion-label>
-                <ion-radio slot="end" value="4"></ion-radio>
-              </ion-item>
-            </ion-radio-group>
-          </ion-list>
+                <span class="space-name">{{ space.name }}</span>
+                <span class="space-description">{{ space.description }}</span>
+              </button>
+            }
+          </div>
         </div>
 
         <div class="form-section">
           <h3>Selecione a Data</h3>
           
-          <ion-item>
-            <ion-icon slot="start" name="calendar-outline"></ion-icon>
-            <ion-input 
-              formControlName="date"
-              type="date"
-              [min]="minDate"
-              placeholder="Selecione a data">
-            </ion-input>
-          </ion-item>
+          <button type="button" class="date-button" (click)="openDatePicker()">
+            <ion-icon name="calendar-outline" class="calendar-icon"></ion-icon>
+            <span *ngIf="selectedDate" class="date-label">{{ formatDate(selectedDate) }}</span>
+            <span *ngIf="!selectedDate" class="date-placeholder">Selecione a data</span>
+            <ion-icon name="chevron-down" class="chevron-icon"></ion-icon>
+          </button>
         </div>
 
         <div *ngIf="isCheckingAvailability" class="availability-check">
@@ -101,7 +75,7 @@ import { catchError, of } from 'rxjs';
           <ion-button 
             expand="block" 
             type="submit" 
-            [disabled]="form.invalid || isSubmitting || (showAvailabilityResult === false)"
+            [disabled]="isSubmitting || !selectedSpaceId || !selectedDate || (showAvailabilityResult === false)"
             class="submit-button">
             <ion-spinner *ngIf="isSubmitting" name="crescent"></ion-spinner>
             <span *ngIf="!isSubmitting">Solicitar Reserva</span>
@@ -109,6 +83,20 @@ import { catchError, of } from 'rxjs';
         </div>
       </form>
     </ion-content>
+
+    <ion-modal [isOpen]="showDatePicker" (didDismiss)="showDatePicker = false">
+      <ng-template>
+        <ion-content>
+          <ion-datetime
+            presentation="date"
+            [min]="minDate"
+            [value]="selectedDate"
+            (ionChange)="onDateChange($event)">
+            <div slot="title" class="datetime-title">Selecione a Data</div>
+          </ion-datetime>
+        </ion-content>
+      </ng-template>
+    </ion-modal>
   `,
   styles: [`
     .form-section {
@@ -118,25 +106,40 @@ import { catchError, of } from 'rxjs';
     .form-section h3 {
       font-size: 14px;
       font-weight: 600;
-      color: var(--ion-color-medium);
+      color: rgba(255, 248, 240, 0.86);
       margin: 0 0 12px 4px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     
-    .space-option {
-      --background: #ffffff;
-      --border-radius: 12px;
-      margin-bottom: 8px;
-      border-radius: 12px;
-      --padding-start: 12px;
-      --padding-end: 12px;
-      --inner-padding-end: 0;
+    .space-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
     
-    .space-option.selected {
-      --background: var(--ion-color-tertiary);
-      --background: rgba(255, 167, 72, 0.1);
+    .space-button {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .space-button:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.16);
+    }
+    
+    .space-button.selected {
+      border-color: #ffb067;
+      background: rgba(255, 122, 0, 0.3);
+      box-shadow: 0 6px 18px rgba(255, 122, 0, 0.35);
     }
     
     .space-icon {
@@ -146,29 +149,69 @@ import { catchError, of } from 'rxjs';
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-right: 12px;
     }
     
     .space-icon ion-icon {
       font-size: 24px;
     }
     
-    .space-option ion-label h2 {
+    .space-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff8f0;
+      text-align: center;
+    }
+    
+    .space-description {
+      font-size: 12px;
+      color: rgba(255, 248, 240, 0.84);
+      font-weight: 500;
+      line-height: 1.35;
+      text-align: center;
+    }
+    
+    .date-button {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(10px);
+    }
+    
+    .calendar-icon {
+      color: var(--ion-color-primary);
+      font-size: 22px;
+    }
+    
+    .date-label {
+      flex: 1;
+      color: #fffaf5;
       font-size: 15px;
       font-weight: 600;
-      color: var(--ion-color-dark);
-      margin: 0;
+      text-align: start;
     }
     
-    .space-option ion-label p {
-      font-size: 12px;
-      color: var(--ion-color-medium);
-      margin: 2px 0 0 0;
+    .date-placeholder {
+      flex: 1;
+      color: rgba(255, 248, 240, 0.82);
+      font-size: 15px;
+      text-align: start;
     }
     
-    ion-item[formControlName="date"] {
-      --background: var(--ion-color-light);
-      --border-radius: 12px;
+    .chevron-icon {
+      color: rgba(255, 248, 240, 0.86);
+      font-size: 18px;
+    }
+    
+    .datetime-title {
+      text-align: center;
+      font-weight: 600;
+      color: #fff8f0;
     }
     
     .availability-check {
@@ -177,8 +220,12 @@ import { catchError, of } from 'rxjs';
       justify-content: center;
       gap: 8px;
       padding: 16px;
-      color: var(--ion-color-medium);
+      color: #fff8f0;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px dashed rgba(255, 255, 255, 0.42);
+      border-radius: 12px;
       font-size: 14px;
+      margin-bottom: 16px;
     }
     
     .availability-result {
@@ -187,20 +234,23 @@ import { catchError, of } from 'rxjs';
       justify-content: center;
       gap: 8px;
       padding: 16px;
+      border: 1px solid transparent;
       border-radius: 12px;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
       margin-bottom: 16px;
     }
     
     .availability-result.available {
-      background: rgba(45, 211, 111, 0.15);
-      color: var(--ion-color-success);
+      background: rgba(45, 211, 111, 0.2);
+      color: #d7ffe8;
+      border-color: rgba(134, 239, 172, 0.8);
     }
     
     .availability-result.unavailable {
-      background: rgba(130, 0, 0, 0.1);
-      color: var(--ion-color-danger);
+      background: rgba(130, 0, 0, 0.26);
+      color: #ffe1e1;
+      border-color: rgba(252, 165, 165, 0.8);
     }
     
     .availability-result ion-icon {
@@ -219,36 +269,84 @@ import { catchError, of } from 'rxjs';
     }
   `],
   standalone: true,
-  imports: [IonicModule, CommonModule, ReactiveFormsModule]
+  imports: [IonicModule, CommonModule, FormsModule]
 })
 export class ReservationCreatePage {
-  private fb = inject(FormBuilder);
   private reservationService = inject(ReservationService);
   private router = inject(Router);
   private uiService = inject(UiService);
 
-  form: FormGroup = this.fb.group({
-    spaceId: [null, [Validators.required]],
-    date: ['', [Validators.required]]
-  });
+  spaces: SpaceOption[] = [
+    { id: 1, name: 'Salão de Festas', description: 'Para eventos', icon: 'people-outline', color: '#e3f2fd', iconColor: '#1976d2' },
+    { id: 2, name: 'Churrasqueira', description: 'Para confraternizações', icon: 'flame-outline', color: '#fff3e0', iconColor: '#f57c00' }
+  ];
 
+  selectedSpaceId: 1 | 2 | null = null;
+  selectedDate: string = '';
   isSubmitting = false;
   isCheckingAvailability = false;
   showAvailabilityResult: boolean | null = null;
+  showDatePicker = false;
 
   get minDate(): string {
     return new Date().toISOString().split('T')[0];
   }
 
+  selectSpace(id: 1 | 2): void {
+    this.selectedSpaceId = id;
+    if (this.selectedDate) {
+      this.checkAvailability();
+    }
+  }
+
+  openDatePicker(): void {
+    this.showDatePicker = true;
+  }
+
+  onDateChange(event: any): void {
+    const value = event.detail.value;
+    if (value) {
+      const date = new Date(value);
+      this.selectedDate = date.toISOString().split('T')[0];
+      this.showDatePicker = false;
+      if (this.selectedSpaceId) {
+        this.checkAvailability();
+      }
+    }
+  }
+
+  formatDate(dateStr: string): string {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('pt-BR');
+  }
+
+  checkAvailability(): void {
+    if (!this.selectedSpaceId || !this.selectedDate) return;
+
+    this.isCheckingAvailability = true;
+    this.showAvailabilityResult = null;
+
+    this.reservationService.checkAvailability(this.selectedDate, this.selectedSpaceId).pipe(
+      catchError(() => {
+        this.showAvailabilityResult = null;
+        return of(null);
+      })
+    ).subscribe((isAvailable) => {
+      this.isCheckingAvailability = false;
+      this.showAvailabilityResult = isAvailable;
+    });
+  }
+
   onSubmit(): void {
-    if (this.form.invalid) return;
+    if (!this.selectedSpaceId || !this.selectedDate) return;
 
     this.isSubmitting = true;
-    const { spaceId, date } = this.form.value;
+
+    const space = Number(this.selectedSpaceId);
 
     this.reservationService.create({ 
-      spaceId: parseInt(spaceId), 
-      date 
+      space,
+      date: this.selectedDate 
     }).pipe(
       catchError(error => {
         this.uiService.showError(error.error?.message || 'Erro ao criar reserva');

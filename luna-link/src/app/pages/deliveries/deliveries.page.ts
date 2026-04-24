@@ -52,7 +52,7 @@ import { catchError, finalize, of } from 'rxjs';
         <ion-card *ngFor="let delivery of filteredDeliveries" class="delivery-card">
           <ion-card-header>
             <ion-card-subtitle>
-              <ion-icon name="barcode-outline"></ion-icon>
+              <ion-icon name="barcode-outline" class="card-icon"></ion-icon>
               {{ delivery.protocolNumber || 'Sem protocolo' }}
             </ion-card-subtitle>
             <ion-chip [color]="getStatusColor(delivery.status)" class="status-chip">
@@ -114,6 +114,11 @@ import { catchError, finalize, of } from 'rxjs';
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+    
+    .card-icon {
+      color: var(--ion-color-primary);
+      font-size: 16px;
     }
     
     .status-chip {
