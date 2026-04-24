@@ -14,11 +14,10 @@ import { catchError, finalize, of } from 'rxjs';
       <div class="login-container">
         <div class="logo-section">
           <div class="logo-icon">
-            <span class="moon-emoji" aria-hidden="true">🌑</span>
-            <ion-icon name="business-outline"></ion-icon>
+            <span class="moon-emoji" aria-hidden="true">🌙</span>
           </div>
           <h1>LunaLink</h1>
-          <p>Sistema de Gestão de Condomínios</p>
+          <p>Sistema de Gestão do condomínio Luna</p>
         </div>
         
         <form [formGroup]="form" (ngSubmit)="onSubmit()">
@@ -28,7 +27,7 @@ import { catchError, finalize, of } from 'rxjs';
               <p>Informe suas credenciais para continuar</p>
             </div>
 
-            <ion-item>
+            <ion-item lines="none">
               <ion-icon slot="start" name="mail-outline"></ion-icon>
               <ion-input 
                 formControlName="email"
@@ -43,7 +42,7 @@ import { catchError, finalize, of } from 'rxjs';
               {{ getErrorMessage('email') }}
             </p>
 
-            <ion-item>
+            <ion-item lines="none">
               <ion-icon slot="start" name="lock-closed-outline"></ion-icon>
               <ion-input 
                 formControlName="password"
@@ -109,10 +108,8 @@ import { catchError, finalize, of } from 'rxjs';
       background: rgba(255, 255, 255, 0.14);
       border-radius: 24px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
       margin: 0 auto 20px;
       border: 1px solid rgba(255, 255, 255, 0.3);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
@@ -120,14 +117,9 @@ import { catchError, finalize, of } from 'rxjs';
     }
 
     .moon-emoji {
-      font-size: 24px;
+      font-size: 42px;
       line-height: 1;
       filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
-    }
-
-    .logo-icon ion-icon {
-      font-size: 44px;
-      color: white;
     }
 
     .logo-section h1 {
@@ -180,6 +172,10 @@ import { catchError, finalize, of } from 'rxjs';
       --padding-end: 12px;
       --inner-padding-end: 8px;
       --highlight-height: 0;
+      --highlight-color-focused: transparent;
+      --inner-border-width: 0;
+      --border-width: 0;
+      --inner-box-shadow: none;
       color: #fffaf5;
       border: 1px solid rgba(255, 255, 255, 0.24);
       margin-bottom: 8px;
@@ -190,9 +186,12 @@ import { catchError, finalize, of } from 'rxjs';
     }
 
     ion-input {
+      --background: transparent;
       --color: #fffaf5;
       --placeholder-color: rgba(255, 250, 245, 0.78);
       --label-color: rgba(255, 250, 245, 0.9);
+      border: 0;
+      box-shadow: none;
     }
 
     ion-icon {
